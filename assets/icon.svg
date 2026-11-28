@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3b6be0"/>
+      <stop offset="1" stop-color="#2449a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g transform="translate(0 32)">
+    <g stroke="#fff" stroke-opacity="0.55" stroke-width="8">
+      <line x1="0" x2="512" y1="168" y2="168"/>
+      <line x1="0" x2="512" y1="216" y2="216"/>
+      <line x1="0" x2="512" y1="264" y2="264"/>
+      <line x1="0" x2="512" y1="312" y2="312"/>
+      <line x1="0" x2="512" y1="360" y2="360"/>
+    </g>
+    <g fill="#fff">
+      <ellipse cx="190" cy="336" rx="40" ry="28" transform="rotate(-20 190 336)"/>
+      <ellipse cx="330" cy="288" rx="40" ry="28" transform="rotate(-20 330 288)"/>
+      <rect x="215" y="128" width="12" height="204"/>
+      <rect x="355" y="84" width="12" height="200"/>
+      <polygon points="215,128 367,84 367,124 215,168"/>
+    </g>
+  </g>
+</svg>

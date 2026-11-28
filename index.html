@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Learn Notes</title>
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Learn Notes">
+  <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#17171a" media="(prefers-color-scheme: dark)">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="loading">
+  <main>
+    <header>
+      <h1>Learn Notes</h1>
+      <p class="subtitle">Name each note in order.</p>
+    </header>
+
+    <section class="card practice">
+      <div class="exercise-info">
+        <span id="clef-name"></span>
+        <span id="progress"></span>
+        <button id="skip" type="button" class="link">New exercise</button>
+      </div>
+      <div id="staff" class="staff"></div>
+      <div id="keys" class="keys">
+        <button type="button" data-letter="A">A</button>
+        <button type="button" data-letter="B">B</button>
+        <button type="button" data-letter="C">C</button>
+        <button type="button" data-letter="D">D</button>
+        <button type="button" data-letter="E">E</button>
+        <button type="button" data-letter="F">F</button>
+        <button type="button" data-letter="G">G</button>
+      </div>
+    </section>
+
+    <details class="card settings">
+      <summary>Settings</summary>
+      <form id="settings-form">
+        <fieldset>
+          <legend>Clef</legend>
+          <div class="clef-options">
+            <label><input type="radio" name="clef" value="treble"> Treble</label>
+            <label><input type="radio" name="clef" value="bass"> Bass</label>
+            <label><input type="radio" name="clef" value="alto"> Alto</label>
+            <label><input type="radio" name="clef" value="tenor"> Tenor</label>
+            <label><input type="radio" name="clef" value="soprano"> Soprano</label>
+            <label><input type="radio" name="clef" value="mezzo"> Mezzo-soprano</label>
+            <label><input type="radio" name="clef" value="baritone"> Baritone</label>
+          </div>
+        </fieldset>
+        <div class="fields">
+          <label>Ledger lines
+            <select name="ledgers">
+              <option value="0">None (staff only)</option>
+              <option value="1">Up to 1</option>
+              <option value="2">Up to 2</option>
+              <option value="3">Up to 3</option>
+              <option value="4">Up to 4</option>
+            </select>
+          </label>
+          <label>Notes per exercise
+            <input type="number" name="noteCount" min="1" max="20">
+          </label>
+        </div>
+      </form>
+    </details>
+  </main>
+  <!-- Plain scripts (not ES modules) so the page also works opened from disk; order matters. -->
+  <script src="js/music.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/exercise.js"></script>
+  <script src="js/staff.js"></script>
+  <script>
+    'use strict';
+
+    const $ = selector => document.querySelector(selector);
+
+    let settings = Settings.load();
+    let exercise = null;
+
+    function startExercise() {
+        const clef = Music.CLEFS[settings.clef];
+        exercise = Exercise.create(clef, settings.ledgers, settings.noteCount);
+        render();
+    }
+
+    function render(flash = false) {
+        $('#clef-name').textContent = `${exercise.clef.name} clef`;
+        $('#progress').textContent = `${exercise.index + 1} / ${exercise.notes.length}`;
+        $('#staff').replaceChildren(Staff.draw(exercise, flash));
+    }
+
+    // Records the answer, moves on (or to a new exercise) and returns whether it was right.
+    function answer(letter) {
+        const correct = Exercise.answer(exercise, letter);
+        if (Exercise.isFinished(exercise))
+            startExercise();
+        else
+            render(!correct);
+        return correct;
+    }
+
+    // Plays the button's green or red flash (a CSS animation), from the start on repeated taps.
+    function flashButton(button, correct) {
+        button.classList.remove('ok', 'bad');
+        button.classList.add(correct ? 'ok' : 'bad');
+        for (const animation of button.getAnimations())
+            animation.currentTime = 0;
+    }
+
+    function bindLetterButtons() {
+        for (const button of document.querySelectorAll('#keys button')) {
+            button.addEventListener('click', () => {
+                flashButton(button, answer(button.dataset.letter));
+            });
+        }
+    }
+
+    function bindSettings() {
+        const form = $('#settings-form');
+        form.clef.value = settings.clef;
+        form.ledgers.value = String(settings.ledgers);
+        form.noteCount.value = String(settings.noteCount);
+
+        form.addEventListener('change', () => {
+            settings = Settings.normalize({
+                clef: form.clef.value,
+                ledgers: form.ledgers.value,
+                noteCount: form.noteCount.value,
+            });
+            form.noteCount.value = String(settings.noteCount);
+            Settings.save(settings);
+            startExercise();
+        });
+        form.addEventListener('submit', event => event.preventDefault());
+    }
+
+    function init() {
+        bindLetterButtons();
+        bindSettings();
+        $('#skip').addEventListener('click', startExercise);
+        startExercise();
+        document.body.classList.remove('loading');
+    }
+
+    init();
+  </script>
+</body>
+</html>

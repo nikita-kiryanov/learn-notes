@@ -1,0 +1,287 @@
+:root {
+  --bg: #f6f4ef;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6b6b70;
+  --border: #e2ded5;
+  --accent: #2f5fd0;
+  --accent-soft: rgba(47, 95, 208, 0.10);
+  --good: #1f8a4c;
+  --bad: #cf3131;
+  --warn: #c27a0e;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #17171a;
+    --card: #222226;
+    --ink: #ececef;
+    --muted: #9a9aa2;
+    --border: #34343a;
+    --accent: #7ea2ff;
+    --accent-soft: rgba(126, 162, 255, 0.14);
+    --good: #4cc17f;
+    --bad: #ff6b6b;
+    --warn: #f0a83a;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Hidden until the first exercise is drawn, so the layout doesn't jump while the scripts load. */
+body.loading main {
+  visibility: hidden;
+}
+
+main {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+  display: grid;
+  gap: 16px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+/* Practice area */
+
+.exercise-info {
+  display: flex;
+  gap: 16px;
+  align-items: baseline;
+  color: var(--muted);
+}
+
+#clef-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+#skip {
+  margin-left: auto;
+}
+
+.staff svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 8px 0;
+}
+
+.staff .staff-line,
+.staff .ledger,
+.staff .bar {
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.staff .bar-thick {
+  fill: var(--ink);
+}
+
+.staff .clef {
+  fill: var(--ink);
+}
+
+.staff .cursor {
+  fill: var(--accent-soft);
+}
+
+.staff .note {
+  fill: var(--ink);
+  stroke: var(--ink);
+}
+
+.staff .note .stem {
+  stroke-width: 1.1;
+}
+
+.staff .note .head {
+  stroke: none;
+}
+
+.staff .note .label {
+  stroke: none;
+  font: 600 11px system-ui, sans-serif;
+}
+
+.staff .note.current {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.staff .note.correct {
+  fill: var(--good);
+  stroke: var(--good);
+}
+
+.staff .note.corrected {
+  fill: var(--warn);
+  stroke: var(--warn);
+}
+
+.staff .note.flash .head,
+.staff .note.flash .stem {
+  animation: flash 0.45s ease-out;
+}
+
+@keyframes flash {
+  0%, 60% {
+    fill: var(--bad);
+    stroke: var(--bad);
+  }
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+}
+
+.keys button {
+  font: 600 1.25rem system-ui, sans-serif;
+  padding: 12px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  /* Rapid taps on the buttons must not trigger double-tap zoom. */
+  touch-action: manipulation;
+}
+
+/* Only on devices that really hover; on touch screens :hover sticks after a tap. */
+@media (hover: hover) {
+  .keys button:hover {
+    border-color: var(--accent);
+  }
+}
+
+/* Brief green/red flash after an answer, fading back to the normal colours. */
+.keys button.ok {
+  animation: button-ok 0.4s ease-out;
+}
+
+.keys button.bad {
+  animation: button-bad 0.4s ease-out;
+}
+
+@keyframes button-ok {
+  0%, 40% {
+    background: var(--good);
+    color: #fff;
+  }
+}
+
+@keyframes button-bad {
+  0%, 40% {
+    background: var(--bad);
+    color: #fff;
+  }
+}
+
+button.link {
+  font: inherit;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+button.link:hover {
+  text-decoration: underline;
+}
+
+/* Settings */
+
+.settings summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.settings form {
+  margin-top: 12px;
+  display: grid;
+  gap: 12px;
+}
+
+fieldset {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin: 0;
+  padding: 8px 12px 12px;
+}
+
+legend {
+  color: var(--muted);
+  padding: 0 4px;
+}
+
+.clef-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+
+.fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  align-items: end;
+}
+
+.fields label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+
+select, input[type="number"] {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+
+input[type="number"] {
+  width: 6em;
+}
+
+@media (max-width: 520px) {
+  .keys {
+    gap: 4px;
+  }
+
+  .keys button {
+    padding: 10px 0;
+  }
+}
